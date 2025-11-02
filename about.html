@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - 云计算技术博客</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6', // 蓝色作为主色调
+                        secondary: '#10B981', // 绿色作为辅助色
+                        accent: '#8B5CF6', // 紫色作为强调色
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Merriweather', 'Georgia', 'serif']
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s ease;
+            }
+            .card-hover {
+                @apply hover:shadow-lg hover:-translate-y-1 transition-custom;
+            }
+        }
+    </style>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 技能进度条样式 */
+        .skill-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e5e7eb;
+            overflow: hidden;
+        }
+        
+        .skill-progress {
+            height: 100%;
+            border-radius: 4px;
+            background-color: #3B82F6;
+            transition: width 1s ease-in-out;
+        }
+        
+        /* 时间线样式 */
+        .timeline-item:not(:last-child):after {
+            content: '';
+            position: absolute;
+            left: 18px;
+            top: 50px;
+            bottom: 0;
+            width: 2px;
+            background-color: #e5e7eb;
+        }
+        
+        /* 兴趣爱好图标悬停效果 */
+        .hobby-icon:hover {
+            transform: scale(1.1);
+            background-color: #3B82F6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-white shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center space-x-2">
+                        <span class="text-primary text-3xl"><i class="fa fa-leaf"></i></span>
+                        <span class="font-bold text-xl">我的博客</span>
+                    </a>
+                </div>
+                
+                <!-- 桌面端导航 -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-gray-600 font-medium hover:text-primary transition-custom">首页</a>
+                    <a href="articles.html" class="text-gray-600 font-medium hover:text-primary transition-custom">文章</a>
+                    <a href="categories.html" class="text-gray-600 font-medium hover:text-primary transition-custom">分类</a>
+                    <a href="tags.html" class="text-gray-600 font-medium hover:text-primary transition-custom">标签</a>
+                    <a href="about.html" class="text-primary font-medium border-b-2 border-primary pb-0.5">关于我们</a>
+                    <a href="contact.html" class="text-gray-600 font-medium hover:text-primary transition-custom">联系我</a>
+                </nav>
+                
+                <!-- 搜索框和登录 -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="搜索文章..." class="py-2 px-4 pr-10 rounded-full bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom w-48 lg:w-64">
+                        <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                    <a href="login.html" class="px-4 py-2 bg-primary text-white rounded-full hover:bg-primary/90 transition-custom">
+                        <i class="fa fa-user-circle mr-1"></i> 登录
+                    </a>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-primary transition-custom">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-3 space-y-1">
+                <a href="index.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">首页</a>
+                <a href="articles.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">文章</a>
+                <a href="categories.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">分类</a>
+                <a href="tags.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">标签</a>
+                <a href="about.html" class="block py-2 text-primary font-medium">关于我们</a>
+                <a href="contact.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">联系我</a>
+                <div class="relative mt-2">
+                    <input type="text" placeholder="搜索文章..." class="w-full py-2 px-4 pr-10 rounded-full bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom">
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 面包屑导航 -->
+        <section class="bg-white border-b">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <nav class="flex items-center text-sm" aria-label="面包屑">
+                    <a href="index.html" class="text-gray-500 hover:text-primary transition-custom">首页</a>
+                    <span class="mx-2 text-gray-400"><i class="fa fa-angle-right"></i></span>
+                    <span class="text-dark font-medium">关于我们</span>
+                </nav>
+            </div>
+        </section>
+
+        <!-- 关于我页面内容 -->
+        <section class="py-12 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <!-- 主要内容 -->
+                    <div class="lg:w-2/3">
+                        <h1 class="text-2xl sm:text-3xl font-bold mb-8">关于我们</h1>
+                        
+                        <!-- 个人介绍 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="md:w-1/3">
+                                    <img src="https://picsum.photos/id/64/300/300" alt="个人照片" class="w-full h-auto rounded-xl shadow-md">
+                                </div>
+                                <div class="md:w-2/3">
+                                    <h2 class="text-xl font-bold mb-4">云技术专家</h2>
+                                    <p class="text-gray-600 mb-4">
+                                        大家好！我们是一支专注于云计算领域的技术团队，拥有超过8年的云计算架构设计和实施经验。我们致力于分享云计算技术知识、最佳实践和行业洞察，帮助更多企业和开发者更好地理解和应用云计算技术。
+                                    </p>
+                                    <p class="text-gray-600 mb-4">
+                                        我们的技术栈涵盖各大云平台(AWS、Azure、GCP、阿里云、华为云等)、容器技术(Kubernetes、Docker)、微服务架构、DevOps实践、云安全等领域。我们不断追踪云计算最新技术趋势，为读者提供前沿的技术分析和实践指南。
+                                    </p>
+                                    <p class="text-gray-600">
+                                        在这个博客中，我们会分享云计算架构设计、云原生应用开发、容器化部署、DevOps流程优化、云成本管理以及云安全最佳实践等内容。希望能够与大家一起探讨云计算技术，共同推动云计算生态的发展！
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 教育背景和工作经历 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h2 class="text-xl font-bold mb-6 flex items-center">
+                                <i class="fa fa-history text-primary mr-2"></i>
+                                教育背景和工作经历
+                            </h2>
+                            
+                            <!-- 时间线 -->
+                            <div class="relative pl-12 space-y-8">
+                                <!-- 工作经历1 -->
+                                <div class="relative timeline-item">
+                                    <div class="absolute left-[-20px] top-0 w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center shadow-md z-10">
+                                        <i class="fa fa-briefcase"></i>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                        <div class="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center mb-2">
+                                            <h3 class="font-bold text-lg">云架构专家</h3>
+                                            <span class="text-sm text-gray-500 mt-1 sm:mt-0">2020年至今</span>
+                                        </div>
+                                        <p class="text-primary font-medium mb-2">某云服务提供商</p>
+                                        <ul class="text-gray-600 space-y-2 text-sm">
+                                            <li class="flex items-start">
+                                                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                                <span>负责企业级客户的云计算架构设计和优化，构建高可用、高性能的云基础设施</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                                <span>主导容器化和微服务转型项目，设计并实施基于Kubernetes的云原生应用平台</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                                <span>提供云安全解决方案，优化云成本管理，提升资源利用率</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <!-- 工作经历2 -->
+                                <div class="relative timeline-item">
+                                    <div class="absolute left-[-20px] top-0 w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center shadow-md z-10">
+                                        <i class="fa fa-briefcase"></i>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                        <div class="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center mb-2">
+                                            <h3 class="font-bold text-lg">DevOps工程师</h3>
+                                            <span class="text-sm text-gray-500 mt-1 sm:mt-0">2017年 - 2020年</span>
+                                        </div>
+                                        <p class="text-primary font-medium mb-2">某互联网公司</p>
+                                        <ul class="text-gray-600 space-y-2 text-sm">
+                                            <li class="flex items-start">
+                                                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                                <span>构建和维护CI/CD pipeline，实现自动化部署和测试流程</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                                <span>管理和优化AWS云基础设施，实现资源的弹性伸缩和成本控制</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                                <span>开发和维护监控系统，确保服务的高可用性和性能</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <!-- 教育背景 -->
+                                <div class="relative timeline-item">
+                                    <div class="absolute left-[-20px] top-0 w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center shadow-md z-10">
+                                        <i class="fa fa-graduation-cap"></i>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                        <div class="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center mb-2">
+                                            <h3 class="font-bold text-lg">云计算与大数据</h3>
+                                            <span class="text-sm text-gray-500 mt-1 sm:mt-0">2013年 - 2017年</span>
+                                        </div>
+                                        <p class="text-primary font-medium mb-2">某重点大学</p>
+                                        <ul class="text-gray-600 space-y-2 text-sm">
+                                            <li class="flex items-start">
+                                                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                                <span>主修课程：云计算原理、分布式系统、大数据技术、网络安全、虚拟化技术等</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                                <span>参与云计算相关科研项目，发表多篇学术论文</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                                <span>获得云计算技术大赛一等奖，优秀毕业生等荣誉</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 技能特长 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h2 class="text-xl font-bold mb-6 flex items-center">
+                                <i class="fa fa-code text-primary mr-2"></i>
+                                技能特长
+                            </h2>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- 云平台技术 -->
+                                <div>
+                                    <h3 class="font-bold mb-4">云平台技术</h3>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium">AWS云服务</span>
+                                                <span class="text-sm text-gray-500">90%</span>
+                                            </div>
+                                            <div class="skill-bar">
+                                                <div class="skill-progress" style="width: 90%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium">Azure云服务</span>
+                                                <span class="text-sm text-gray-500">85%</span>
+                                            </div>
+                                            <div class="skill-bar">
+                                                <div class="skill-progress" style="width: 85%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium">Google Cloud</span>
+                                                <span class="text-sm text-gray-500">80%</span>
+                                            </div>
+                                            <div class="skill-bar">
+                                                <div class="skill-progress" style="width: 80%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium">阿里云 / 华为云</span>
+                                                <span class="text-sm text-gray-500">85%</span>
+                                            </div>
+                                            <div class="skill-bar">
+                                                <div class="skill-progress" style="width: 85%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 容器与DevOps -->
+                                <div>
+                                    <h3 class="font-bold mb-4">容器与DevOps</h3>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium">Kubernetes</span>
+                                                <span class="text-sm text-gray-500">95%</span>
+                                            </div>
+                                            <div class="skill-bar">
+                                                <div class="skill-progress" style="width: 95%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium">Docker</span>
+                                                <span class="text-sm text-gray-500">90%</span>
+                                            </div>
+                                            <div class="skill-bar">
+                                                <div class="skill-progress" style="width: 90%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium">CI/CD工具</span>
+                                                <span class="text-sm text-gray-500">85%</span>
+                                            </div>
+                                            <div class="skill-bar">
+                                                <div class="skill-progress" style="width: 85%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium">云安全</span>
+                                                <span class="text-sm text-gray-500">80%</span>
+                                            </div>
+                                            <div class="skill-bar">
+                                                <div class="skill-progress" style="width: 80%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 兴趣爱好 -->
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h2 class="text-xl font-bold mb-6 flex items-center">
+                                <i class="fa fa-heart text-primary mr-2"></i>
+                                兴趣爱好
+                            </h2>
+                            
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                <!-- 兴趣爱好项 -->
+                                <div class="flex flex-col items-center text-center">
+                                    <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-primary mb-3 hobby-icon transition-custom">
+                                        <i class="fa fa-code text-2xl"></i>
+                                    </div>
+                                    <h3 class="font-medium">编程开发</h3>
+                                </div>
+                                
+                                <div class="flex flex-col items-center text-center">
+                                    <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center text-green-600 mb-3 hobby-icon transition-custom">
+                                        <i class="fa fa-book text-2xl"></i>
+                                    </div>
+                                    <h3 class="font-medium">阅读</h3>
+                                </div>
+                                
+                                <div class="flex flex-col items-center text-center">
+                                    <div class="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 mb-3 hobby-icon transition-custom">
+                                        <i class="fa fa-music text-2xl"></i>
+                                    </div>
+                                    <h3 class="font-medium">音乐</h3>
+                                </div>
+                                
+                                <div class="flex flex-col items-center text-center">
+                                    <div class="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 mb-3 hobby-icon transition-custom">
+                                        <i class="fa fa-film text-2xl"></i>
+                                    </div>
+                                    <h3 class="font-medium">电影</h3>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 text-gray-600">
+                                <p class="mb-3">
+                                    除了编程之外，我还有很多其他的兴趣爱好。我喜欢阅读各种类型的书籍，尤其是技术书籍和小说。阅读让我开阔了视野，增长了见识。
+                                </p>
+                                <p class="mb-3">
+                                    我也很喜欢听音乐，尤其是古典音乐和流行音乐。音乐能够让我放松心情，激发灵感。在开发过程中，我经常会听一些轻音乐来提高工作效率。
+                                </p>
+                                <p>
+                                    另外，我还喜欢看电影和旅游。电影能够让我体验不同的人生和故事，旅游则让我有机会认识不同的人和事，感受不同的文化和风景。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 侧边栏 -->
+                    <div class="lg:w-1/3">
+                        <!-- 个人资料卡片 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <div class="flex flex-col items-center text-center">
+                                <img src="https://picsum.photos/id/20/200/200" alt="团队照片" class="w-24 h-24 rounded-full object-cover mb-4 border-4 border-primary/20">
+                                <h3 class="text-xl font-bold mb-1">云技术团队</h3>
+                                <p class="text-gray-500 mb-4">云计算专家团队</p>
+                                <div class="grid grid-cols-3 gap-4 w-full mb-6">
+                                    <div class="text-center">
+                                        <p class="text-2xl font-bold text-primary">8+</p>
+                                        <p class="text-sm text-gray-500">行业经验</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-2xl font-bold text-primary">50+</p>
+                                        <p class="text-sm text-gray-500">云项目</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-2xl font-bold text-primary">10+</p>
+                                        <p class="text-sm text-gray-500">认证专家</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary hover:bg-blue-200 transition-custom">
+                                        <i class="fa fa-github"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary hover:bg-blue-200 transition-custom">
+                                        <i class="fa fa-twitter"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary hover:bg-blue-200 transition-custom">
+                                        <i class="fa fa-linkedin"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary hover:bg-blue-200 transition-custom">
+                                        <i class="fa fa-weixin"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 联系方式 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-envelope text-primary mr-2"></i>
+                                联系方式
+                            </h3>
+                            <ul class="space-y-4">
+                                <li class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3 flex-shrink-0">
+                                        <i class="fa fa-envelope-o"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">邮箱</p>
+                                        <p class="font-medium">contact@example.com</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3 flex-shrink-0">
+                                        <i class="fa fa-map-marker"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">总部</p>
+                                        <p class="font-medium">中国，北京</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3 flex-shrink-0">
+                                        <i class="fa fa-weibo"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">微博</p>
+                                        <p class="font-medium">@我的微博</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3 flex-shrink-0">
+                                        <i class="fa fa-wechat"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">微信</p>
+                                        <p class="font-medium">wechat_example</p>
+                                    </div>
+                                </li>
+                            </ul>
+                            <div class="mt-6 text-center">
+                                <a href="contact.html" class="inline-block bg-primary text-white font-medium px-6 py-3 rounded-lg hover:bg-primary/90 transition-custom">
+                                    联系我 <i class="fa fa-paper-plane ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- 个人博客统计 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-bar-chart text-primary mr-2"></i>
+                                博客统计
+                            </h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3">
+                                            <i class="fa fa-file-text-o"></i>
+                                        </div>
+                                        <span class="font-medium">文章总数</span>
+                                    </div>
+                                    <span class="text-xl font-bold text-primary">124</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3">
+                                            <i class="fa fa-folder-open-o"></i>
+                                        </div>
+                                        <span class="font-medium">分类总数</span>
+                                    </div>
+                                    <span class="text-xl font-bold text-primary">8</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3">
+                                            <i class="fa fa-tags"></i>
+                                        </div>
+                                        <span class="font-medium">标签总数</span>
+                                    </div>
+                                    <span class="text-xl font-bold text-primary">28</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3">
+                                            <i class="fa fa-eye"></i>
+                                        </div>
+                                        <span class="font-medium">总访问量</span>
+                                    </div>
+                                    <span class="text-xl font-bold text-primary">156,893</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3">
+                                            <i class="fa fa-comment-o"></i>
+                                        </div>
+                                        <span class="font-medium">评论总数</span>
+                                    </div>
+                                    <span class="text-xl font-bold text-primary">3,256</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-3">
+                                            <i class="fa fa-calendar"></i>
+                                        </div>
+                                        <span class="font-medium">创建时间</span>
+                                    </div>
+                                    <span class="text-lg font-bold text-primary">2020年</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 推荐阅读 -->
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-bookmark text-primary mr-2"></i>
+                                推荐阅读
+                            </h3>
+                            <div class="space-y-4">
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/180/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">云计算架构设计最佳实践与案例分析</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 3.5k 阅读</p>
+                                    </div>
+                                </a>
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/96/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">Kubernetes集群管理与优化实战</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 2.8k 阅读</p>
+                                    </div>
+                                </a>
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/160/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">AWS、Azure与GCP三大云平台特性对比</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 4.2k 阅读</p>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 订阅区域 -->
+        <section class="bg-primary text-white py-16">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto text-center">
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-4">订阅我的博客更新</h2>
+                    <p class="text-blue-100 mb-8">
+                        输入您的邮箱地址，第一时间获取最新文章和技术分享。我承诺不会发送垃圾邮件。
+                    </p>
+                    <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+                        <input type="email" placeholder="请输入您的邮箱地址" class="flex-grow px-4 py-3 rounded-lg focus:outline-none text-gray-800">
+                        <button type="submit" class="bg-white text-primary font-medium px-6 py-3 rounded-lg hover:bg-opacity-90 transition-custom whitespace-nowrap">
+                            立即订阅
+                        </button>
+                    </form>
+                    <p class="text-blue-200 text-sm mt-4">
+                        已有 <span class="font-bold">1,256</span> 位读者订阅了我的博客
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 云计算学习资源 -->
+        <section class="py-16 bg-blue-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-8 text-center">云计算学习资源推荐</h2>
+                    
+                    <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                        <h3 class="text-xl font-bold mb-4 text-primary">入门学习路径</h3>
+                        <p class="text-gray-700 mb-4">
+                            对于想要进入云计算领域的初学者，我们推荐以下学习路径，帮助你系统地掌握云计算知识和技能。
+                        </p>
+                        <div class="space-y-3">
+                            <div class="flex items-start">
+                                <i class="fa fa-book text-primary mt-1 mr-3"></i>
+                                <div>
+                                    <h4 class="font-medium">基础知识</h4>
+                                    <p class="text-gray-600 text-sm">了解云计算基本概念、服务模型(IaaS/PaaS/SaaS)、部署模型和主要云服务商</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fa fa-cloud text-primary mt-1 mr-3"></i>
+                                <div>
+                                    <h4 class="font-medium">平台实践</h4>
+                                    <p class="text-gray-600 text-sm">选择一个云平台(AWS/Azure/GCP/阿里云)，通过官方文档和实验熟悉核心服务</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fa fa-cubes text-primary mt-1 mr-3"></i>
+                                <div>
+                                    <h4 class="font-medium">容器与微服务</h4>
+                                    <p class="text-gray-600 text-sm">学习Docker容器技术和Kubernetes编排，理解云原生应用开发理念</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                        <h3 class="text-xl font-bold mb-4 text-primary">推荐学习资源</h3>
+                        <ul class="space-y-4 text-gray-700">
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-green-500 mt-1 mr-3"></i>
+                                <div>
+                                    <p class="font-medium">官方文档</p>
+                                    <p class="text-gray-600 text-sm">各大云平台的官方文档是最权威的学习资源，包含详细的服务介绍和使用指南</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-green-500 mt-1 mr-3"></i>
+                                <div>
+                                    <p class="font-medium">认证培训</p>
+                                    <p class="text-gray-600 text-sm">AWS Certified Solutions Architect、Microsoft Certified: Azure Administrator等认证</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-green-500 mt-1 mr-3"></i>
+                                <div>
+                                    <p class="font-medium">实战项目</p>
+                                    <p class="text-gray-600 text-sm">通过实际项目练习，如云服务器部署、容器化应用、无服务器架构等</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-green-500 mt-1 mr-3"></i>
+                                <div>
+                                    <p class="font-medium">技术社区</p>
+                                    <p class="text-gray-600 text-sm">参与GitHub、Stack Overflow、知乎等技术社区的讨论和学习</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-bold mb-4 text-primary">云计算职业发展</h3>
+                        <p class="text-gray-700 mb-4">
+                            云计算领域有广阔的职业发展前景，以下是几个主要的职业方向：
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 bg-blue-50 rounded-lg">
+                                <h4 class="font-medium mb-2">云架构师</h4>
+                                <p class="text-gray-600 text-sm">设计和规划企业级云计算架构，解决复杂业务需求</p>
+                            </div>
+                            <div class="p-4 bg-green-50 rounded-lg">
+                                <h4 class="font-medium mb-2">云运维工程师</h4>
+                                <p class="text-gray-600 text-sm">负责云基础设施的部署、监控、维护和优化</p>
+                            </div>
+                            <div class="p-4 bg-purple-50 rounded-lg">
+                                <h4 class="font-medium mb-2">DevOps工程师</h4>
+                                <p class="text-gray-600 text-sm">构建CI/CD流程，实现开发与运维的协作和自动化</p>
+                            </div>
+                            <div class="p-4 bg-amber-50 rounded-lg">
+                                <h4 class="font-medium mb-2">云安全工程师</h4>
+                                <p class="text-gray-600 text-sm">负责云环境的安全评估、防护和合规性管理</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                    <span class="text-primary text-2xl"><i class="fa fa-cloud"></i></span>
+                    <span class="font-bold text-xl">云计算技术博客</span>
+                </div>
+                <p class="text-gray-400 mb-4">
+                    专注于云计算技术分享，助力企业数字化转型，探索云原生未来。
+                </p>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-github"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-weixin"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-primary transition-custom">首页</a></li>
+                        <li><a href="articles.html" class="text-gray-400 hover:text-primary transition-custom">文章</a></li>
+                        <li><a href="categories.html" class="text-gray-400 hover:text-primary transition-custom">分类</a></li>
+                        <li><a href="tags.html" class="text-gray-400 hover:text-primary transition-custom">标签</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-primary transition-custom">关于我</a></li>
+                        <li><a href="contact.html" class="text-gray-400 hover:text-primary transition-custom">联系我</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">热门分类</h3>
+                    <ul class="space-y-2">
+                        <li><a href="categories.html?category=云架构" class="text-gray-400 hover:text-primary transition-custom">云架构 (32)</a></li>
+                        <li><a href="categories.html?category=容器技术" class="text-gray-400 hover:text-primary transition-custom">容器技术 (28)</a></li>
+                        <li><a href="categories.html?category=AWS" class="text-gray-400 hover:text-primary transition-custom">AWS (24)</a></li>
+                        <li><a href="categories.html?category=Azure" class="text-gray-400 hover:text-primary transition-custom">Azure (18)</a></li>
+                        <li><a href="categories.html?category=DevOps" class="text-gray-400 hover:text-primary transition-custom">DevOps (22)</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">联系方式</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-envelope-o w-5 text-primary"></i>
+                            <span class="ml-2">cloud@example.com</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-map-marker w-5 text-primary"></i>
+                            <span class="ml-2">中国，北京</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-weibo w-5 text-primary"></i>
+                            <span class="ml-2">@云计算技术博客</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-wechat w-5 text-primary"></i>
+                            <span class="ml-2">微信公众号：云计算技术圈</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 云计算技术博客. 保留所有权利.</p>
+                <p class="mt-2">专注于云计算技术分享与交流</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-primary text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center opacity-0 invisible transition-all duration-300 z-50">
+        <i class="fa fa-chevron-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

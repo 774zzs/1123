@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章列表 - 云计算技术博客</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6', // 蓝色作为主色调
+                        secondary: '#10B981', // 绿色作为辅助色
+                        accent: '#8B5CF6', // 紫色作为强调色
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Merriweather', 'Georgia', 'serif']
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s ease;
+            }
+            .card-hover {
+                @apply hover:shadow-lg hover:-translate-y-1 transition-custom;
+            }
+        }
+    </style>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-dark">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-white shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center space-x-2">
+                        <span class="text-primary text-3xl"><i class="fa fa-cloud"></i></span>
+                        <span class="font-bold text-xl">云计算博客</span>
+                    </a>
+                </div>
+                
+                <!-- 桌面端导航 -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-gray-600 font-medium hover:text-primary transition-custom">首页</a>
+                    <a href="articles.html" class="text-primary font-medium hover:text-primary/80 transition-custom">文章</a>
+                    <a href="categories.html" class="text-gray-600 font-medium hover:text-primary transition-custom">分类</a>
+                    <a href="about.html" class="text-gray-600 font-medium hover:text-primary transition-custom">关于我们</a>
+                    <a href="contact.html" class="text-gray-600 font-medium hover:text-primary transition-custom">联系我们</a>
+                </nav>
+                
+                <!-- 搜索框和登录按钮 -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="搜索文章..." class="py-2 px-4 pr-10 rounded-full bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom w-48 lg:w-64">
+                        <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                    <a href="login.html" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-custom">
+                        登录
+                    </a>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-primary transition-custom">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+                <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+                    <div class="container mx-auto px-4 py-3 space-y-1">
+                        <a href="index.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">首页</a>
+                        <a href="articles.html" class="block py-2 text-primary font-medium">文章</a>
+                        <a href="categories.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">分类</a>
+                        <a href="about.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">关于我们</a>
+                        <a href="contact.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">联系我们</a>
+                        <a href="login.html" class="block py-2 text-white bg-primary font-medium rounded-lg text-center mt-2">登录</a>
+                        <div class="relative mt-2">
+                            <input type="text" placeholder="搜索文章..." class="w-full py-2 px-4 pr-10 rounded-full bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom">
+                            <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+    </header>
+
+    <main>
+        <!-- 面包屑导航 -->
+        <section class="bg-white border-b">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <nav class="flex items-center text-sm" aria-label="面包屑">
+                    <a href="index.html" class="text-gray-500 hover:text-primary transition-custom">首页</a>
+                    <span class="mx-2 text-gray-400"><i class="fa fa-angle-right"></i></span>
+                    <span class="text-dark font-medium">文章</span>
+                </nav>
+            </div>
+        </section>
+
+        <!-- 内容区域 -->
+        <section class="py-12 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <!-- 主要内容 -->
+                    <div class="lg:w-2/3">
+                        <!-- 文章列表标题 -->
+                        <div class="flex justify-between items-center mb-8">
+                            <h1 class="text-2xl font-bold">
+                                文章列表
+                            </h1>
+                            
+                            <!-- 排序选项 -->
+                            <div class="hidden md:block">
+                                <select class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50">
+                                    <option>最新发布</option>
+                                    <option>最多阅读</option>
+                                    <option>最多评论</option>
+                                    <option>标题排序</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- 文章列表 -->
+                        <div class="space-y-8">
+                            <!-- 文章1 -->
+                            <article class="bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                                <div class="md:flex">
+                                    <div class="md:flex-shrink-0">
+                                        <img src="https://picsum.photos/id/180/800/600" alt="云计算架构" class="h-48 w-full object-cover md:h-full md:w-72">
+                                    </div>
+                                    <div class="p-6">
+                                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                                            <span class="text-primary bg-blue-50 px-2 py-1 rounded-full text-xs font-medium">云计算</span>
+                                            <span class="mx-2">•</span>
+                                            <span>2023-09-15</span>
+                                            <span class="mx-2">•</span>
+                                            <span>10 分钟阅读</span>
+                                        </div>
+                                        <h2 class="text-2xl font-bold text-gray-900 mb-2 hover:text-primary transition-custom">
+                                            <a href="article-detail.html">云计算架构师入门指南：从零开始学习云技术</a>
+                                        </h2>
+                                        <p class="text-gray-600 mb-4 line-clamp-3">
+                                            本文将带你从零开始了解云计算架构师的必备技能，包括云平台选择、架构设计原则、安全性考量以及实际项目中的最佳实践。无论你是刚接触云计算的新手，还是想进阶成为架构师的开发者，这篇指南都能为你提供清晰的学习路径。
+                                        </p>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <img src="https://picsum.photos/id/1005/100/100" alt="作者头像" class="h-10 w-10 rounded-full">
+                                                <div class="ml-3">
+                                                    <div class="text-sm font-medium text-gray-900">李明</div>
+                                                    <div class="text-xs text-gray-500">资深云计算架构师</div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center text-gray-500 text-sm">
+                                                <span class="flex items-center mr-4">
+                                                    <i class="fa fa-eye mr-1"></i>
+                                                    <span>1.2k</span>
+                                                </span>
+                                                <span class="flex items-center">
+                                                    <i class="fa fa-comment mr-1"></i>
+                                                    <span>32</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- 文章2 -->
+                            <article class="bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                                <div class="md:flex">
+                                    <div class="md:flex-shrink-0">
+                                        <img src="https://picsum.photos/id/160/800/600" alt="Docker容器化" class="h-48 w-full object-cover md:h-full md:w-72">
+                                    </div>
+                                    <div class="p-6">
+                                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                                            <span class="text-secondary bg-green-50 px-2 py-1 rounded-full text-xs font-medium">容器化</span>
+                                            <span class="mx-2">•</span>
+                                            <span>2023-08-28</span>
+                                            <span class="mx-2">•</span>
+                                            <span>8 分钟阅读</span>
+                                        </div>
+                                        <h2 class="text-2xl font-bold text-gray-900 mb-2 hover:text-primary transition-custom">
+                                            <a href="docker-best-practices.html">Docker容器化最佳实践：从开发到生产</a>
+                                        </h2>
+                                        <p class="text-gray-600 mb-4 line-clamp-3">
+                                            容器化技术已成为现代应用开发的标准，本文详细介绍Docker的核心概念、常见陷阱以及在不同环境中的最佳实践。我们将探讨镜像优化、多阶段构建、网络配置、存储管理以及如何实现从开发到测试再到生产的无缝部署流程。
+                                        </p>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <img src="https://picsum.photos/id/1012/100/100" alt="作者头像" class="h-10 w-10 rounded-full">
+                                                <div class="ml-3">
+                                                    <div class="text-sm font-medium text-gray-900">张华</div>
+                                                    <div class="text-xs text-gray-500">DevOps工程师</div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center text-gray-500 text-sm">
+                                                <span class="flex items-center mr-4">
+                                                    <i class="fa fa-eye mr-1"></i>
+                                                    <span>856</span>
+                                                </span>
+                                                <span class="flex items-center">
+                                                    <i class="fa fa-comment mr-1"></i>
+                                                    <span>18</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- 文章3 -->
+                            <article class="bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                                <div class="md:flex">
+                                    <div class="md:flex-shrink-0">
+                                        <img src="https://picsum.photos/id/119/800/600" alt="Kubernetes" class="h-48 w-full object-cover md:h-full md:w-72">
+                                    </div>
+                                    <div class="p-6">
+                                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                                            <span class="text-accent bg-purple-50 px-2 py-1 rounded-full text-xs font-medium">Kubernetes</span>
+                                            <span class="mx-2">•</span>
+                                            <span>2023-08-10</span>
+                                            <span class="mx-2">•</span>
+                                            <span>12 分钟阅读</span>
+                                        </div>
+                                        <h2 class="text-2xl font-bold text-gray-900 mb-2 hover:text-primary transition-custom">
+                                            <a href="kubernetes-deep-dive.html">Kubernetes深度解析：核心组件与架构原理</a>
+                                        </h2>
+                                        <p class="text-gray-600 mb-4 line-clamp-3">
+                                            Kubernetes作为容器编排的事实标准，其复杂的架构和丰富的功能常常让初学者望而却步。本文将深入解析Kubernetes的核心组件，包括API Server、Controller Manager、Scheduler、etcd和kubelet等，帮助你理解Kubernetes的工作原理和设计思想。
+                                        </p>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <img src="https://picsum.photos/id/1025/100/100" alt="作者头像" class="h-10 w-10 rounded-full">
+                                                <div class="ml-3">
+                                                    <div class="text-sm font-medium text-gray-900">王强</div>
+                                                    <div class="text-xs text-gray-500">云原生技术专家</div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center text-gray-500 text-sm">
+                                                <span class="flex items-center mr-4">
+                                                    <i class="fa fa-eye mr-1"></i>
+                                                    <span>1.5k</span>
+                                                </span>
+                                                <span class="flex items-center">
+                                                    <i class="fa fa-comment mr-1"></i>
+                                                    <span>45</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- 文章4 -->
+                            <article class="bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                                <div class="md:flex">
+                                    <div class="md:flex-shrink-0">
+                                        <img src="https://picsum.photos/id/96/800/600" alt="云安全" class="h-48 w-full object-cover md:h-full md:w-72">
+                                    </div>
+                                    <div class="p-6">
+                                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                                            <span class="text-red-500 bg-red-50 px-2 py-1 rounded-full text-xs font-medium">云安全</span>
+                                            <span class="mx-2">•</span>
+                                            <span>2023-07-25</span>
+                                            <span class="mx-2">•</span>
+                                            <span>15 分钟阅读</span>
+                                        </div>
+                                        <h2 class="text-2xl font-bold text-gray-900 mb-2 hover:text-primary transition-custom">
+                                            <a href="cloud-security-guide.html">企业云安全指南：保护你的云端资产</a>
+                                        </h2>
+                                        <p class="text-gray-600 mb-4 line-clamp-3">
+                                            随着企业业务迁移到云端，云安全成为不可忽视的重要议题。本文全面介绍云安全的最佳实践，包括身份认证与访问管理、数据加密、网络安全、合规性要求以及常见威胁的防护策略，帮助企业建立完善的云安全体系。
+                                        </p>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <img src="https://picsum.photos/id/1027/100/100" alt="作者头像" class="h-10 w-10 rounded-full">
+                                                <div class="ml-3">
+                                                    <div class="text-sm font-medium text-gray-900">赵琳</div>
+                                                    <div class="text-xs text-gray-500">网络安全专家</div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center text-gray-500 text-sm">
+                                                <span class="flex items-center mr-4">
+                                                    <i class="fa fa-eye mr-1"></i>
+                                                    <span>2.1k</span>
+                                                </span>
+                                                <span class="flex items-center">
+                                                    <i class="fa fa-comment mr-1"></i>
+                                                    <span>56</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="bg-white rounded-xl shadow-sm p-6 card-hover">
+                                <div class="flex flex-col md:flex-row gap-6">
+                                    <div class="md:w-1/4">
+                                        <img src="https://picsum.photos/id/180/400/300" alt="文章图片" class="rounded-lg w-full h-40 object-cover">
+                                    </div>
+                                    <div class="md:w-3/4">
+                                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                                            <span class="bg-blue-100 text-primary px-3 py-1 rounded-full mr-3">云原生</span>
+                                            <span><i class="fa fa-calendar-o mr-1"></i> 2023-10-15</span>
+                                        </div>
+                                        <h3 class="text-lg font-bold mb-2">
+                                            <a href="article-detail.html" class="text-dark hover:text-primary transition-custom">Kubernetes集群管理与优化实战指南</a>
+                                        </h3>
+                                        <p class="text-gray-600 mb-3 line-clamp-2">
+                                            本文详细介绍Kubernetes集群的部署、配置、监控和优化策略，包括高可用架构设计、资源管理、性能调优、存储方案选择等核心内容，帮助运维人员构建稳定高效的容器云平台。
+                                        </p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center">
+                                                <img src="https://picsum.photos/id/64/100/100" alt="作者头像" class="w-8 h-8 rounded-full object-cover mr-2">
+                                                <span class="text-sm font-medium">云技术专家</span>
+                                            </div>
+                                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                                <span><i class="fa fa-eye mr-1"></i> 2.5k</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 48</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            
+                            <article class="bg-white rounded-xl shadow-sm p-6 card-hover">
+                                <div class="flex flex-col md:flex-row gap-6">
+                                    <div class="md:w-1/4">
+                                        <img src="https://picsum.photos/id/0/400/300" alt="文章图片" class="rounded-lg w-full h-40 object-cover">
+                                    </div>
+                                    <div class="md:w-3/4">
+                                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                                            <span class="bg-green-100 text-secondary px-3 py-1 rounded-full mr-3">AWS</span>
+                                            <span><i class="fa fa-calendar-o mr-1"></i> 2023-10-10</span>
+                                        </div>
+                                        <h3 class="text-lg font-bold mb-2">
+                                            <a href="article-detail.html" class="text-dark hover:text-primary transition-custom">AWS云服务最佳实践：成本优化与安全加固</a>
+                                        </h3>
+                                        <p class="text-gray-600 mb-3 line-clamp-2">
+                                            本文分享AWS云环境中的成本优化策略和安全加固措施，包括资源弹性伸缩、存储分层、IAM角色管理、网络隔离、安全组配置等方面的最佳实践，帮助企业降低云成本并提升安全性。
+                                        </p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center">
+                                                <img src="https://picsum.photos/id/64/100/100" alt="作者头像" class="w-8 h-8 rounded-full object-cover mr-2">
+                                                <span class="text-sm font-medium">云架构师</span>
+                                            </div>
+                                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                                <span><i class="fa fa-eye mr-1"></i> 1.8k</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 36</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            
+                            <article class="bg-white rounded-xl shadow-sm p-6 card-hover">
+                                <div class="flex flex-col md:flex-row gap-6">
+                                    <div class="md:w-1/4">
+                                        <img src="https://picsum.photos/id/96/400/300" alt="文章图片" class="rounded-lg w-full h-40 object-cover">
+                                    </div>
+                                    <div class="md:w-3/4">
+                                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                                            <span class="bg-purple-100 text-accent px-3 py-1 rounded-full mr-3">容器技术</span>
+                                            <span><i class="fa fa-calendar-o mr-1"></i> 2023-10-05</span>
+                                        </div>
+                                        <h3 class="text-lg font-bold mb-2">
+                                            <a href="article-detail.html" class="text-dark hover:text-primary transition-custom">Docker容器化应用的最佳实践与常见陷阱</a>
+                                        </h3>
+                                        <p class="text-gray-600 mb-3 line-clamp-2">
+                                            本文探讨Docker容器化应用的设计原则、构建技巧、部署策略和监控方法，同时分析容器化过程中的常见陷阱及其解决方案，帮助开发者和运维人员更好地掌握容器技术。
+                                        </p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center">
+                                                <img src="https://picsum.photos/id/64/100/100" alt="作者头像" class="w-8 h-8 rounded-full object-cover mr-2">
+                                                <span class="text-sm font-medium">DevOps工程师</span>
+                                            </div>
+                                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                                <span><i class="fa fa-eye mr-1"></i> 2.2k</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 42</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            
+                            <article class="bg-white rounded-xl shadow-sm p-6 card-hover">
+                                <div class="flex flex-col md:flex-row gap-6">
+                                    <div class="md:w-1/4">
+                                        <img src="https://picsum.photos/id/160/400/300" alt="文章图片" class="rounded-lg w-full h-40 object-cover">
+                                    </div>
+                                    <div class="md:w-3/4">
+                                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                                            <span class="bg-blue-100 text-primary px-3 py-1 rounded-full mr-3">云原生</span>
+                                            <span><i class="fa fa-calendar-o mr-1"></i> 2023-09-30</span>
+                                        </div>
+                                        <h3 class="text-lg font-bold mb-2">
+                                            <a href="article-detail.html" class="text-dark hover:text-primary transition-custom">云原生应用开发：从微服务到Serverless</a>
+                                        </h3>
+                                        <p class="text-gray-600 mb-3 line-clamp-2">
+                                            本文介绍云原生应用开发的演进历程，从微服务架构到Serverless计算模式，分析各种架构模式的优缺点、适用场景和实施策略，帮助开发团队选择最适合的云原生开发方法。
+                                        </p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center">
+                                                <img src="https://picsum.photos/id/64/100/100" alt="作者头像" class="w-8 h-8 rounded-full object-cover mr-2">
+                                                <span class="text-sm font-medium">云开发专家</span>
+                                            </div>
+                                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                                <span><i class="fa fa-eye mr-1"></i> 2.8k</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 56</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            
+                            <article class="bg-white rounded-xl shadow-sm p-6 card-hover">
+                                <div class="flex flex-col md:flex-row gap-6">
+                                    <div class="md:w-1/4">
+                                        <img src="https://picsum.photos/id/119/400/300" alt="文章图片" class="rounded-lg w-full h-40 object-cover">
+                                    </div>
+                                    <div class="md:w-3/4">
+                                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                                            <span class="bg-yellow-100 text-yellow-600 px-3 py-1 rounded-full mr-3">教程</span>
+                                            <span><i class="fa fa-calendar-o mr-1"></i> 2023-09-25</span>
+                                        </div>
+                                        <h3 class="text-lg font-bold mb-2">
+                                            <a href="article-detail.html" class="text-dark hover:text-primary transition-custom">从零开始学习云计算：架构师成长路径</a>
+                                        </h3>
+                                        <p class="text-gray-600 mb-3 line-clamp-2">
+                                            本文为想要进入云计算领域的技术人员提供了完整的学习路径和资源推荐，从基础概念到高级架构设计，涵盖IaaS、PaaS、SaaS各层技术栈，帮助你系统性地掌握云计算知识体系。
+                                        </p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center">
+                                                <img src="https://picsum.photos/id/64/100/100" alt="作者头像" class="w-8 h-8 rounded-full object-cover mr-2">
+                                                <span class="text-sm font-medium">云技术讲师</span>
+                                            </div>
+                                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                                <span><i class="fa fa-eye mr-1"></i> 3.2k</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 68</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        
+                        <!-- 分页 -->
+                        <div class="mt-10 flex justify-center">
+                            <nav class="inline-flex rounded-md shadow-sm" aria-label="分页">
+                                <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                    <i class="fa fa-angle-left"></i>
+                                </a>
+                                <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-primary text-sm font-medium text-white hover:bg-primary/90">
+                                    1
+                                </a>
+                                <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    2
+                                </a>
+                                <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    3
+                                </a>
+                                <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                                    ...
+                                </span>
+                                <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    8
+                                </a>
+                                <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                    <i class="fa fa-angle-right"></i>
+                                </a>
+                            </nav>
+                        </div>
+                    </div>
+                    
+                    <!-- 侧边栏 -->
+                    <div class="lg:w-1/3">
+                        <!-- 搜索框 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-search text-primary mr-2"></i>
+                                搜索文章
+                            </h3>
+                            <div class="relative">
+                                <input type="text" placeholder="输入关键词搜索..." class="w-full py-3 px-4 pr-10 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom">
+                                <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                                    <i class="fa fa-search text-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 分类筛选 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-th-large text-primary mr-2"></i>
+                                文章分类
+                            </h3>
+                            <div class="space-y-3">
+                                <a href="categories.html?category=云原生" class="flex justify-between items-center py-2 px-3 rounded-lg hover:bg-gray-50 transition-custom">
+                                    <span class="flex items-center">
+                                        <span class="w-3 h-3 rounded-full bg-blue-500 mr-2"></span>
+                                        云原生
+                                    </span>
+                                    <span class="bg-blue-100 text-primary px-2 py-1 rounded-full text-sm">32</span>
+                                </a>
+                                <a href="categories.html?category=AWS" class="flex justify-between items-center py-2 px-3 rounded-lg hover:bg-gray-50 transition-custom">
+                                    <span class="flex items-center">
+                                        <span class="w-3 h-3 rounded-full bg-green-500 mr-2"></span>
+                                        AWS
+                                    </span>
+                                    <span class="bg-green-100 text-secondary px-2 py-1 rounded-full text-sm">28</span>
+                                </a>
+                                <a href="categories.html?category=容器技术" class="flex justify-between items-center py-2 px-3 rounded-lg hover:bg-gray-50 transition-custom">
+                                    <span class="flex items-center">
+                                        <span class="w-3 h-3 rounded-full bg-purple-500 mr-2"></span>
+                                        容器技术
+                                    </span>
+                                    <span class="bg-purple-100 text-accent px-2 py-1 rounded-full text-sm">24</span>
+                                </a>
+                                <a href="categories.html?category=教程" class="flex justify-between items-center py-2 px-3 rounded-lg hover:bg-gray-50 transition-custom">
+                                    <span class="flex items-center">
+                                        <span class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></span>
+                                        教程
+                                    </span>
+                                    <span class="bg-yellow-100 text-yellow-600 px-2 py-1 rounded-full text-sm">18</span>
+                                </a>
+                                <a href="categories.html?category=DevOps" class="flex justify-between items-center py-2 px-3 rounded-lg hover:bg-gray-50 transition-custom">
+                                    <span class="flex items-center">
+                                        <span class="w-3 h-3 rounded-full bg-red-500 mr-2"></span>
+                                        DevOps
+                                    </span>
+                                    <span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-sm">20</span>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- 标签云 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-tags text-primary mr-2"></i>
+                                标签云
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="tags.html?tag=Kubernetes" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">Kubernetes</a>
+                                <a href="tags.html?tag=Docker" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">Docker</a>
+                                <a href="tags.html?tag=AWS" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">AWS</a>
+                                <a href="tags.html?tag=云原生" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">云原生</a>
+                                <a href="tags.html?tag=DevOps" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">DevOps</a>
+                                <a href="tags.html?tag=Serverless" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">Serverless</a>
+                                <a href="tags.html?tag=微服务" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">微服务</a>
+                                <a href="tags.html?tag=云安全" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">云安全</a>
+                                <a href="tags.html?tag=云成本优化" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">云成本优化</a>
+                                <a href="tags.html?tag=CI/CD" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">CI/CD</a>
+                                <a href="tags.html?tag=容器编排" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">容器编排</a>
+                                <a href="tags.html?tag=云架构" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">云架构</a>
+                            </div>
+                        </div>
+                        
+                        <!-- 热门文章 -->
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-fire text-primary mr-2"></i>
+                                热门文章
+                            </h3>
+                            <div class="space-y-4">
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/48/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">2023年云计算技术发展趋势分析</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 3.8k 阅读</p>
+                                    </div>
+                                </a>
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/42/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">如何成为一名优秀的云架构师</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 2.8k 阅读</p>
+                                    </div>
+                                </a>
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/20/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">Kubernetes进阶技巧与最佳实践</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 2.5k 阅读</p>
+                                    </div>
+                                </a>
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/24/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">从零构建企业级云原生应用架构</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 4.2k 阅读</p>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 订阅区域 -->
+        <section class="bg-primary text-white py-16">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto text-center">
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-4">订阅云计算技术更新</h2>
+                    <p class="text-blue-100 mb-8">
+                        输入您的邮箱地址，第一时间获取最新云计算技术文章、行业动态和最佳实践分享。我承诺不会发送垃圾邮件。
+                    </p>
+                    <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+                        <input type="email" placeholder="请输入您的邮箱地址" class="flex-grow px-4 py-3 rounded-lg focus:outline-none text-gray-800">
+                        <button type="submit" class="bg-white text-primary font-medium px-6 py-3 rounded-lg hover:bg-opacity-90 transition-custom whitespace-nowrap">
+                            立即订阅
+                        </button>
+                    </form>
+                    <p class="text-blue-200 text-sm mt-4">
+                        已有 <span class="font-bold">2,586</span> 位云技术爱好者订阅了我们的博客
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <span class="text-primary text-2xl"><i class="fa fa-cloud"></i></span>
+                        <span class="font-bold text-xl">云计算博客</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        专注于分享云计算、云原生、容器技术和DevOps等前沿技术知识，助力技术人员成长。
+                    </p>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-github"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-weixin"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-primary transition-custom">首页</a></li>
+                        <li><a href="articles.html" class="text-gray-400 hover:text-primary transition-custom">文章</a></li>
+                        <li><a href="categories.html" class="text-gray-400 hover:text-primary transition-custom">分类</a></li>
+                        <li><a href="tags.html" class="text-gray-400 hover:text-primary transition-custom">标签</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-primary transition-custom">关于我们</a></li>
+                        <li><a href="contact.html" class="text-gray-400 hover:text-primary transition-custom">联系我们</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">热门分类</h3>
+                    <ul class="space-y-2">
+                        <li><a href="categories.html?category=云原生" class="text-gray-400 hover:text-primary transition-custom">云原生 (32)</a></li>
+                        <li><a href="categories.html?category=AWS" class="text-gray-400 hover:text-primary transition-custom">AWS (28)</a></li>
+                        <li><a href="categories.html?category=容器技术" class="text-gray-400 hover:text-primary transition-custom">容器技术 (24)</a></li>
+                        <li><a href="categories.html?category=教程" class="text-gray-400 hover:text-primary transition-custom">教程 (18)</a></li>
+                        <li><a href="categories.html?category=DevOps" class="text-gray-400 hover:text-primary transition-custom">DevOps (20)</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">联系方式</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-envelope-o w-5 text-primary"></i>
+                            <span class="ml-2">cloud@example.com</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-map-marker w-5 text-primary"></i>
+                            <span class="ml-2">中国，上海</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-weibo w-5 text-primary"></i>
+                            <span class="ml-2">@云计算技术博客</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-wechat w-5 text-primary"></i>
+                            <span class="ml-2">微信公众号：云计算技术博客</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 云计算技术博客. 保留所有权利.</p>
+                <p class="mt-2">使用 Tailwind CSS 和 Font Awesome 构建</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-primary text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center opacity-0 invisible transition-all duration-300 z-50">
+        <i class="fa fa-chevron-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

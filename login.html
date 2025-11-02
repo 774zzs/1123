@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 云计算技术博客</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6',
+                        dark: '#1F2937',
+                        light: '#F3F4F6'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .transition-custom {
+                transition: all 0.3s ease;
+            }
+            .card-hover {
+                @apply hover:shadow-lg hover:-translate-y-1 transition-custom;
+            }
+        }
+    </style>
+</head>
+<!-- 导航栏 -->
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <div class="flex items-center">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <span class="text-primary text-3xl"><i class="fa fa-cloud"></i></span>
+                    <span class="font-bold text-xl">云计算博客</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- 登录表单区域 -->
+<main class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="max-w-md mx-auto">
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="p-8">
+                <div class="text-center mb-8">
+                    <h1 class="text-2xl font-bold text-dark mb-2">欢迎回来</h1>
+                    <p class="text-gray-500">登录您的账号继续访问</p>
+                </div>
+            
+            <!-- 登录表单 -->
+            <div class="p-6">
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">账号</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa fa-envelope text-gray-400"></i>
+                            </div>
+                            <input type="email" id="email" name="email"
+                                class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom"
+                                placeholder="请输入您的邮箱" required>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="password" class="block text-sm font-medium text-gray-700">密码</label>
+                            <a href="forgot-password.html" class="text-xs text-primary hover:text-primary/80 transition-custom">忘记密码?</a>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa fa-lock text-gray-400"></i>
+                            </div>
+                            <input type="password" id="password" name="password" required
+                                class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom"
+                                placeholder="请输入您的密码">
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <button type="button" id="toggle-password" class="text-gray-400 hover:text-primary transition-custom">
+                                    <i class="fa fa-eye-slash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember" name="remember" 
+                            class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary transition-custom">
+                        <label for="remember" class="ml-2 block text-sm text-gray-700">记住我</label>
+                    </div>
+                    <div>
+                        <button type="submit" 
+                            class="w-full bg-primary text-white font-medium py-3 px-4 rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-custom">
+                            登录
+                        </button>
+                    </div>
+                </form>
+                    
+                    <!-- 错误提示区域 -->
+                    <div id="error-message" class="hidden mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
+                        <i class="fa fa-exclamation-circle mr-1"></i>
+                        <span id="error-text">邮箱或密码错误，请重试。</span>
+                    </div>
+                    
+                    <!-- 分隔线 -->
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div class="relative flex justify-center">
+                            <span class="px-3 bg-white text-sm text-gray-500">或使用以下方式登录</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 社交媒体登录 -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <button type="button" class="flex justify-center items-center py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition-custom">
+                            <i class="fa fa-github text-gray-700"></i>
+                        </button>
+                        <button type="button" class="flex justify-center items-center py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition-custom">
+                            <i class="fa fa-google text-gray-700"></i>
+                        </button>
+                        <button type="button" class="flex justify-center items-center py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition-custom">
+                            <i class="fa fa-wechat text-gray-700"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 注册提示 -->
+                <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+                    <p class="text-center text-gray-700 text-sm">
+                        还没有账号? <a href="register.html" class="text-primary font-medium hover:text-primary/80 transition-custom">立即注册</a>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 安全提示 -->
+            <div class="mt-6 text-center text-xs text-gray-500">
+                <p>登录即表示您同意我们的<a href="terms.html" class="text-primary hover:underline">服务条款</a>和<a href="privacy.html" class="text-primary hover:underline">隐私政策</a></p>
+                <p class="mt-1">我们采用银行级加密技术保护您的信息安全</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-8 mt-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex justify-center items-center space-x-2 mb-4">
+                    <span class="text-primary text-2xl"><i class="fa fa-cloud"></i></span>
+                    <span class="font-bold text-xl">云计算博客</span>
+                </div>
+                <p class="text-gray-400 mb-4 text-sm">
+                    专注于分享云计算、云原生、容器技术和DevOps等前沿技术知识，助力技术人员成长。
+                </p>
+                <div class="flex justify-center space-x-4 mb-6">
+                    <a href="#" class="text-gray-400 hover:text-primary transition-custom"><i class="fa fa-github"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-primary transition-custom"><i class="fa fa-twitter"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-primary transition-custom"><i class="fa fa-linkedin"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-primary transition-custom"><i class="fa fa-weixin"></i></a>
+                </div>
+                <div class="border-t border-gray-800 pt-6 text-center text-gray-500 text-xs">
+                    <p>&copy; 2023 云计算技术博客. 保留所有权利.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 密码显示/隐藏切换
+            const togglePassword = document.getElementById('toggle-password');
+            const password = document.getElementById('password');
+            
+            togglePassword.addEventListener('click', function() {
+                const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+                password.setAttribute('type', type);
+                
+                // 切换图标
+                this.querySelector('i').classList.toggle('fa-eye');
+                this.querySelector('i').classList.toggle('fa-eye-slash');
+            });
+            
+            // 表单提交处理
+            const loginForm = document.getElementById('login-form');
+            const errorMessage = document.getElementById('error-message');
+            
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 获取表单数据
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const remember = document.getElementById('remember').checked;
+                
+                // 进行表单验证
+                if (!email || !password) {
+                    showError('请填写完整的登录信息');
+                    return;
+                }
+                
+                // 简单的邮箱格式验证
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showError('请输入有效的邮箱地址');
+                    return;
+                }
+                
+                // 模拟登录请求
+                // 在实际应用中，这里应该发送API请求到后端进行验证
+                if (email === 'demo@example.com' && password === 'password') {
+                    // 登录成功，存储用户信息到本地存储
+                    localStorage.setItem('user', JSON.stringify({
+                        email: email,
+                        isLoggedIn: true,
+                        remember: remember
+                    }));
+                    
+                    // 重定向到首页或上一个页面
+                    window.location.href = 'index.html';
+                } else {
+                    // 登录失败，显示错误信息
+                    showError('邮箱或密码错误，请重试。');
+                }
+            });
+            
+            // 显示错误信息
+            function showError(message) {
+                const errorText = document.getElementById('error-text');
+                errorText.textContent = message;
+                errorMessage.classList.remove('hidden');
+                
+                // 3秒后自动隐藏错误信息
+                setTimeout(() => {
+                    errorMessage.classList.add('hidden');
+                }, 3000);
+            }
+            
+            // 社交媒体登录按钮点击事件
+            const socialButtons = document.querySelectorAll('.grid-cols-3 button');
+            socialButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // 这里可以添加社交媒体登录的逻辑
+                    const platform = this.querySelector('i').classList.contains('fa-github') ? 'GitHub' : 
+                                     this.querySelector('i').classList.contains('fa-google') ? 'Google' : 'WeChat';
+                    alert(`${platform} 登录功能正在开发中，敬请期待！`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

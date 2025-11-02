@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>博客分类 - 我的个人博客</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6', // 蓝色作为主色调
+                        secondary: '#10B981', // 绿色作为辅助色
+                        accent: '#8B5CF6', // 紫色作为强调色
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Merriweather', 'Georgia', 'serif']
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s ease;
+            }
+            .card-hover {
+                @apply hover:shadow-lg hover:-translate-y-1 transition-custom;
+            }
+        }
+    </style>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 分类卡片悬停效果 */
+        .category-card:hover .category-icon {
+            transform: rotate(10deg) scale(1.1);
+        }
+        .category-card:hover .category-title {
+            color: #3B82F6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-white shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center space-x-2">
+                        <span class="text-primary text-3xl"><i class="fa fa-leaf"></i></span>
+                        <span class="font-bold text-xl">我的博客</span>
+                    </a>
+                </div>
+                
+                <!-- 桌面端导航 -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-gray-600 font-medium hover:text-primary transition-custom">首页</a>
+                    <a href="articles.html" class="text-gray-600 font-medium hover:text-primary transition-custom">文章</a>
+                    <a href="categories.html" class="text-primary font-medium border-b-2 border-primary pb-0.5">分类</a>
+                    <a href="tags.html" class="text-gray-600 font-medium hover:text-primary transition-custom">标签</a>
+                    <a href="about.html" class="text-gray-600 font-medium hover:text-primary transition-custom">关于我</a>
+                    <a href="contact.html" class="text-gray-600 font-medium hover:text-primary transition-custom">联系我</a>
+                </nav>
+                
+                <!-- 搜索框 -->
+                <div class="hidden md:flex items-center">
+                    <div class="relative">
+                        <input type="text" placeholder="搜索文章..." class="py-2 px-4 pr-10 rounded-full bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom w-48 lg:w-64">
+                        <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-primary transition-custom">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-3 space-y-1">
+                <a href="index.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">首页</a>
+                <a href="articles.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">文章</a>
+                <a href="categories.html" class="block py-2 text-primary font-medium">分类</a>
+                <a href="tags.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">标签</a>
+                <a href="about.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">关于我</a>
+                <a href="contact.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">联系我</a>
+                <div class="relative mt-2">
+                    <input type="text" placeholder="搜索文章..." class="w-full py-2 px-4 pr-10 rounded-full bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom">
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 面包屑导航 -->
+        <section class="bg-white border-b">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <nav class="flex items-center text-sm" aria-label="面包屑">
+                    <a href="index.html" class="text-gray-500 hover:text-primary transition-custom">首页</a>
+                    <span class="mx-2 text-gray-400"><i class="fa fa-angle-right"></i></span>
+                    <span class="text-dark font-medium">分类</span>
+                </nav>
+            </div>
+        </section>
+
+        <!-- 内容区域 -->
+        <section class="py-12 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <!-- 主要内容 -->
+                    <div class="lg:w-2/3">
+                        <h1 class="text-2xl sm:text-3xl font-bold mb-8">博客分类</h1>
+                        
+                        <!-- 分类列表 -->
+                        <div class="space-y-8">
+                            <!-- 技术分类 -->
+                            <div class="bg-white rounded-xl shadow-md p-6 overflow-hidden">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="flex items-center">
+                                        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-primary text-xl mr-4 category-icon transition-custom">
+                                            <i class="fa fa-code"></i>
+                                        </div>
+                                        <h2 class="text-xl font-bold category-title transition-custom">技术</h2>
+                                    </div>
+                                    <span class="bg-blue-100 text-primary px-3 py-1 rounded-full text-sm">24 篇文章</span>
+                                </div>
+                                
+                                <!-- 分类下的文章列表 -->
+                                <div class="space-y-4">
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/0/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">如何从零开始学习Web开发并快速入门</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-09-25</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 1.2k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 24 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/160/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">前端性能优化实战指南</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-09-20</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 1.8k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 32 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/119/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">React Hooks完全指南：从入门到精通</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-09-15</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 2.1k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 45 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                
+                                <!-- 查看更多按钮 -->
+                                <div class="mt-4 text-center">
+                                    <a href="articles.html?category=技术" class="inline-block px-6 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-custom">
+                                        查看更多文章
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <!-- 生活分类 -->
+                            <div class="bg-white rounded-xl shadow-md p-6 overflow-hidden">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="flex items-center">
+                                        <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600 text-xl mr-4 category-icon transition-custom">
+                                            <i class="fa fa-coffee"></i>
+                                        </div>
+                                        <h2 class="text-xl font-bold category-title transition-custom">生活</h2>
+                                    </div>
+                                    <span class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-sm">18 篇文章</span>
+                                </div>
+                                
+                                <!-- 分类下的文章列表 -->
+                                <div class="space-y-4">
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/225/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">程序员的高效工作习惯分享</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-09-10</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 1.5k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 28 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/252/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">如何在编程和生活之间找到平衡</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-09-05</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 2.3k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 56 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/26/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">程序员必看的5部励志电影</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-08-28</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 1.9k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 42 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                
+                                <!-- 查看更多按钮 -->
+                                <div class="mt-4 text-center">
+                                    <a href="articles.html?category=生活" class="inline-block px-6 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-custom">
+                                        查看更多文章
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <!-- 工具分类 -->
+                            <div class="bg-white rounded-xl shadow-md p-6 overflow-hidden">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="flex items-center">
+                                        <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-xl mr-4 category-icon transition-custom">
+                                            <i class="fa fa-wrench"></i>
+                                        </div>
+                                        <h2 class="text-xl font-bold category-title transition-custom">工具</h2>
+                                    </div>
+                                    <span class="bg-purple-100 text-purple-600 px-3 py-1 rounded-full text-sm">12 篇文章</span>
+                                </div>
+                                
+                                <!-- 分类下的文章列表 -->
+                                <div class="space-y-4">
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/96/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">10个提升开发效率的VS Code插件推荐</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-08-20</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 1.5k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 36 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/160/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">Git进阶技巧：提升团队协作效率</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-08-15</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 1.3k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 24 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/180/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">前端开发必备的Chrome扩展</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-08-10</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 1.7k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 38 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                
+                                <!-- 查看更多按钮 -->
+                                <div class="mt-4 text-center">
+                                    <a href="articles.html?category=工具" class="inline-block px-6 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-custom">
+                                        查看更多文章
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <!-- 教程分类 -->
+                            <div class="bg-white rounded-xl shadow-md p-6 overflow-hidden">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="flex items-center">
+                                        <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-xl mr-4 category-icon transition-custom">
+                                            <i class="fa fa-book"></i>
+                                        </div>
+                                        <h2 class="text-xl font-bold category-title transition-custom">教程</h2>
+                                    </div>
+                                    <span class="bg-amber-100 text-amber-600 px-3 py-1 rounded-full text-sm">15 篇文章</span>
+                                </div>
+                                
+                                <!-- 分类下的文章列表 -->
+                                <div class="space-y-4">
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/24/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">从零搭建个人博客网站完整教程</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-08-05</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 3.2k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 68 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/48/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">2023年前端开发趋势分析</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-07-28</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 2.4k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 52 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    
+                                    <a href="article-detail.html" class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 transition-custom group">
+                                        <img src="https://picsum.photos/id/42/100/100" alt="文章图片" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                        <div class="flex-grow">
+                                            <h3 class="font-medium text-dark group-hover:text-primary transition-custom">如何成为一名优秀的前端工程师</h3>
+                                            <div class="flex items-center mt-2 text-sm text-gray-500">
+                                                <span><i class="fa fa-calendar-o mr-1"></i> 2023-07-20</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-eye mr-1"></i> 1.8k 阅读</span>
+                                                <span class="mx-2">•</span>
+                                                <span><i class="fa fa-comment-o mr-1"></i> 44 评论</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                
+                                <!-- 查看更多按钮 -->
+                                <div class="mt-4 text-center">
+                                    <a href="articles.html?category=教程" class="inline-block px-6 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-custom">
+                                        查看更多文章
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 侧边栏 -->
+                    <div class="lg:w-1/3">
+                        <!-- 搜索框 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <div class="relative">
+                                <input type="text" placeholder="搜索分类或文章..." class="w-full py-3 px-4 pr-10 rounded-lg bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom">
+                                <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                                    <i class="fa fa-search text-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 作者信息卡片 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <div class="flex flex-col items-center text-center">
+                                <img src="https://picsum.photos/id/64/200/200" alt="作者头像" class="w-24 h-24 rounded-full object-cover mb-4 border-4 border-primary/20">
+                                <h3 class="text-xl font-bold mb-1">博主</h3>
+                                <p class="text-gray-500 mb-4">热爱技术的开发者</p>
+                                <p class="text-gray-600 text-sm mb-6">
+                                    热衷于分享Web开发、前端技术和编程心得，希望通过博客记录自己的成长历程，同时帮助更多的开发者。
+                                </p>
+                                <div class="flex space-x-3">
+                                    <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary hover:bg-blue-200 transition-custom">
+                                        <i class="fa fa-github"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary hover:bg-blue-200 transition-custom">
+                                        <i class="fa fa-twitter"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary hover:bg-blue-200 transition-custom">
+                                        <i class="fa fa-linkedin"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary hover:bg-blue-200 transition-custom">
+                                        <i class="fa fa-weixin"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 分类统计 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-pie-chart text-primary mr-2"></i>
+                                分类统计
+                            </h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium">技术</span>
+                                        <span class="text-sm text-gray-500">24篇</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-primary h-2 rounded-full" style="width: 35%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium">生活</span>
+                                        <span class="text-sm text-gray-500">18篇</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-green-600 h-2 rounded-full" style="width: 26%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium">工具</span>
+                                        <span class="text-sm text-gray-500">12篇</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-purple-600 h-2 rounded-full" style="width: 17%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium">教程</span>
+                                        <span class="text-sm text-gray-500">15篇</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-amber-600 h-2 rounded-full" style="width: 22%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium">经验分享</span>
+                                        <span class="text-sm text-gray-500">9篇</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-red-500 h-2 rounded-full" style="width: 13%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 热门标签 -->
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-tags text-primary mr-2"></i>
+                                热门标签
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="tags.html?tag=JavaScript" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">JavaScript</a>
+                                <a href="tags.html?tag=HTML5" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">HTML5</a>
+                                <a href="tags.html?tag=CSS3" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">CSS3</a>
+                                <a href="tags.html?tag=React" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">React</a>
+                                <a href="tags.html?tag=Vue" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">Vue</a>
+                                <a href="tags.html?tag=TypeScript" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">TypeScript</a>
+                                <a href="tags.html?tag=Node.js" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">Node.js</a>
+                                <a href="tags.html?tag=Webpack" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">Webpack</a>
+                                <a href="tags.html?tag=性能优化" class="px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-primary hover:text-white transition-custom">性能优化</a>
+                            </div>
+                        </div>
+                        
+                        <!-- 推荐阅读 -->
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h3 class="text-lg font-bold mb-4 flex items-center">
+                                <i class="fa fa-bookmark text-primary mr-2"></i>
+                                推荐阅读
+                            </h3>
+                            <div class="space-y-4">
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/48/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">2023年前端开发趋势分析</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 2.4k 阅读</p>
+                                    </div>
+                                </a>
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/42/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">如何成为一名优秀的前端工程师</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 1.8k 阅读</p>
+                                    </div>
+                                </a>
+                                <a href="article-detail.html" class="flex gap-3 group">
+                                    <img src="https://picsum.photos/id/24/100/100" alt="文章图片" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-dark group-hover:text-primary line-clamp-2 transition-custom">从零搭建个人博客网站完整教程</h4>
+                                        <p class="text-xs text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 3.2k 阅读</p>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 订阅区域 -->
+        <section class="bg-primary text-white py-16">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto text-center">
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-4">订阅我的博客更新</h2>
+                    <p class="text-blue-100 mb-8">
+                        输入您的邮箱地址，第一时间获取最新文章和技术分享。我承诺不会发送垃圾邮件。
+                    </p>
+                    <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+                        <input type="email" placeholder="请输入您的邮箱地址" class="flex-grow px-4 py-3 rounded-lg focus:outline-none text-gray-800">
+                        <button type="submit" class="bg-white text-primary font-medium px-6 py-3 rounded-lg hover:bg-opacity-90 transition-custom whitespace-nowrap">
+                            立即订阅
+                        </button>
+                    </form>
+                    <p class="text-blue-200 text-sm mt-4">
+                        已有 <span class="font-bold">1,256</span> 位读者订阅了我的博客
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <span class="text-primary text-2xl"><i class="fa fa-leaf"></i></span>
+                        <span class="font-bold text-xl">我的博客</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        分享技术与生活，记录成长的点滴，探索无限可能。
+                    </p>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-github"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                            <i class="fa fa-weixin"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-primary transition-custom">首页</a></li>
+                        <li><a href="articles.html" class="text-gray-400 hover:text-primary transition-custom">文章</a></li>
+                        <li><a href="categories.html" class="text-gray-400 hover:text-primary transition-custom">分类</a></li>
+                        <li><a href="tags.html" class="text-gray-400 hover:text-primary transition-custom">标签</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-primary transition-custom">关于我</a></li>
+                        <li><a href="contact.html" class="text-gray-400 hover:text-primary transition-custom">联系我</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">热门分类</h3>
+                    <ul class="space-y-2">
+                        <li><a href="categories.html?category=技术" class="text-gray-400 hover:text-primary transition-custom">技术 (24)</a></li>
+                        <li><a href="categories.html?category=生活" class="text-gray-400 hover:text-primary transition-custom">生活 (18)</a></li>
+                        <li><a href="categories.html?category=工具" class="text-gray-400 hover:text-primary transition-custom">工具 (12)</a></li>
+                        <li><a href="categories.html?category=教程" class="text-gray-400 hover:text-primary transition-custom">教程 (15)</a></li>
+                        <li><a href="categories.html?category=经验分享" class="text-gray-400 hover:text-primary transition-custom">经验分享 (9)</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">联系方式</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-envelope-o w-5 text-primary"></i>
+                            <span class="ml-2">contact@example.com</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-map-marker w-5 text-primary"></i>
+                            <span class="ml-2">中国，上海</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-weibo w-5 text-primary"></i>
+                            <span class="ml-2">@我的微博</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-wechat w-5 text-primary"></i>
+                            <span class="ml-2">微信公众号：我的博客</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 我的博客. 保留所有权利.</p>
+                <p class="mt-2">使用 Tailwind CSS 和 Font Awesome 构建</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-primary text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center opacity-0 invisible transition-all duration-300 z-50">
+        <i class="fa fa-chevron-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+</body>
+</html>

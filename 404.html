@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>页面未找到 - 我的个人博客</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6', // 蓝色作为主色调
+                        secondary: '#10B981', // 绿色作为辅助色
+                        accent: '#8B5CF6', // 紫色作为强调色
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Merriweather', 'Georgia', 'serif']
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s ease;
+            }
+            .card-hover {
+                @apply hover:shadow-lg hover:-translate-y-1 transition-custom;
+            }
+        }
+    </style>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 动画效果 */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .error-number {
+            text-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* 搜索框样式 */
+        .search-input:focus {
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* 建议链接悬停效果 */
+        .suggestion-link:hover {
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark min-h-screen flex flex-col">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center space-x-2">
+                        <span class="text-primary text-3xl"><i class="fa fa-leaf"></i></span>
+                        <span class="font-bold text-xl">我的博客</span>
+                    </a>
+                </div>
+                
+                <!-- 桌面端导航 -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-gray-600 font-medium hover:text-primary transition-custom">首页</a>
+                    <a href="articles.html" class="text-gray-600 font-medium hover:text-primary transition-custom">文章</a>
+                    <a href="categories.html" class="text-gray-600 font-medium hover:text-primary transition-custom">分类</a>
+                    <a href="tags.html" class="text-gray-600 font-medium hover:text-primary transition-custom">标签</a>
+                    <a href="about.html" class="text-gray-600 font-medium hover:text-primary transition-custom">关于我</a>
+                    <a href="contact.html" class="text-gray-600 font-medium hover:text-primary transition-custom">联系我</a>
+                </nav>
+                
+                <!-- 搜索框 -->
+                <div class="hidden md:flex items-center">
+                    <div class="relative">
+                        <input type="text" placeholder="搜索文章..." class="py-2 px-4 pr-10 rounded-full bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom w-48 lg:w-64">
+                        <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-primary transition-custom">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-3 space-y-1">
+                <a href="index.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">首页</a>
+                <a href="articles.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">文章</a>
+                <a href="categories.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">分类</a>
+                <a href="tags.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">标签</a>
+                <a href="about.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">关于我</a>
+                <a href="contact.html" class="block py-2 text-gray-600 font-medium hover:text-primary transition-custom">联系我</a>
+                <div class="relative mt-2">
+                    <input type="text" placeholder="搜索文章..." class="w-full py-2 px-4 pr-10 rounded-full bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom">
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- 404错误页面内容 -->
+        <section class="py-16 md:py-24 bg-gradient-to-b from-gray-50 to-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-4xl mx-auto text-center">
+                    <!-- 错误图标和数字 -->
+                    <div class="mb-8">
+                        <div class="relative inline-block">
+                            <div class="absolute -inset-4 bg-blue-50 rounded-full blur-md opacity-60 floating"></div>
+                            <div class="relative w-40 h-40 mx-auto">
+                                <i class="fa fa-exclamation-triangle text-9xl text-primary opacity-80 error-number floating"></i>
+                            </div>
+                        </div>
+                        <h1 class="text-6xl md:text-8xl font-bold mt-8 error-number">404</h1>
+                        <p class="text-xl md:text-2xl font-medium text-gray-600 mt-4">页面未找到</p>
+                    </div>
+                    
+                    <!-- 错误信息 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 md:p-8 mb-8">
+                        <p class="text-gray-600 mb-6">
+                            抱歉，您访问的页面不存在或已被移除。这可能是由于以下原因：
+                        </p>
+                        <ul class="text-left text-gray-600 space-y-2 max-w-lg mx-auto mb-6">
+                            <li class="flex items-start">
+                                <i class="fa fa-circle-o text-primary mt-1 mr-3"></i>
+                                <span>您输入的网址可能有误</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-circle-o text-primary mt-1 mr-3"></i>
+                                <span>页面已被移除或重命名</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-circle-o text-primary mt-1 mr-3"></i>
+                                <span>链接可能已过期</span>
+                            </li>
+                        </ul>
+                        
+                        <!-- 搜索框 -->
+                        <div class="max-w-md mx-auto mb-6">
+                            <div class="relative">
+                                <input type="text" id="search-input" placeholder="搜索您想要的内容..." class="search-input w-full py-3 px-4 pr-12 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom">
+                                <button id="search-button" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-custom">
+                                    <i class="fa fa-search text-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 快速链接 -->
+                        <div class="flex flex-wrap justify-center gap-4">
+                            <a href="index.html" class="inline-flex items-center bg-primary text-white font-medium px-6 py-3 rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom">
+                                <i class="fa fa-home mr-2"></i> 返回首页
+                            </a>
+                            <a href="articles.html" class="inline-flex items-center bg-white text-primary border border-primary font-medium px-6 py-3 rounded-lg hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-custom">
+                                <i class="fa fa-file-text-o mr-2"></i> 浏览文章
+                            </a>
+                            <a href="contact.html" class="inline-flex items-center bg-white text-gray-700 border border-gray-300 font-medium px-6 py-3 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-custom">
+                                <i class="fa fa-envelope-o mr-2"></i> 联系我们
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- 推荐内容 -->
+                    <div>
+                        <h3 class="text-lg font-bold mb-4">您可能感兴趣的内容</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
+                            <a href="article-detail.html" class="bg-white rounded-lg shadow-sm p-4 suggestion-link transition-custom">
+                                <h4 class="font-medium text-dark hover:text-primary transition-custom">2023年前端开发趋势分析</h4>
+                                <p class="text-sm text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 2.4k 阅读</p>
+                            </a>
+                            <a href="article-detail.html" class="bg-white rounded-lg shadow-sm p-4 suggestion-link transition-custom">
+                                <h4 class="font-medium text-dark hover:text-primary transition-custom">如何成为一名优秀的前端工程师</h4>
+                                <p class="text-sm text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 1.8k 阅读</p>
+                            </a>
+                            <a href="article-detail.html" class="bg-white rounded-lg shadow-sm p-4 suggestion-link transition-custom">
+                                <h4 class="font-medium text-dark hover:text-primary transition-custom">从零搭建个人博客网站完整教程</h4>
+                                <p class="text-sm text-gray-500 mt-1"><i class="fa fa-eye mr-1"></i> 3.2k 阅读</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 订阅区域 -->
+        <section class="bg-primary text-white py-12">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto text-center">
+                    <h2 class="text-xl sm:text-2xl font-bold mb-3">订阅我的博客更新</h2>
+                    <p class="text-blue-100 mb-6">
+                        输入您的邮箱地址，第一时间获取最新文章和技术分享。我承诺不会发送垃圾邮件。
+                    </p>
+                    <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+                        <input type="email" placeholder="请输入您的邮箱地址" class="flex-grow px-4 py-2 rounded-lg focus:outline-none text-gray-800">
+                        <button type="submit" class="bg-white text-primary font-medium px-5 py-2 rounded-lg hover:bg-opacity-90 transition-custom whitespace-nowrap">
+                            立即订阅
+                        </button>
+                    </form>
+                    <p class="text-blue-200 text-xs mt-3">
+                        已有 <span class="font-bold">1,256</span> 位读者订阅了我的博客
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-8">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                    <span class="text-primary text-2xl"><i class="fa fa-leaf"></i></span>
+                    <span class="font-bold text-xl">我的博客</span>
+                </div>
+                
+                <div class="flex space-x-6 mb-4 md:mb-0">
+                    <a href="index.html" class="text-gray-400 hover:text-primary transition-custom">首页</a>
+                    <a href="articles.html" class="text-gray-400 hover:text-primary transition-custom">文章</a>
+                    <a href="categories.html" class="text-gray-400 hover:text-primary transition-custom">分类</a>
+                    <a href="tags.html" class="text-gray-400 hover:text-primary transition-custom">标签</a>
+                    <a href="about.html" class="text-gray-400 hover:text-primary transition-custom">关于我</a>
+                    <a href="contact.html" class="text-gray-400 hover:text-primary transition-custom">联系我</a>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                        <i class="fa fa-github"></i>
+                    </a>
+                    <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                        <i class="fa fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                        <i class="fa fa-linkedin"></i>
+                    </a>
+                    <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:bg-primary transition-custom">
+                        <i class="fa fa-weixin"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-6 pt-6 text-center text-gray-500 text-xs">
+                <p>&copy; 2023 我的博客. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-primary text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center opacity-0 invisible transition-all duration-300 z-50">
+        <i class="fa fa-chevron-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+    <script>
+        // 搜索功能
+        document.getElementById('search-button').addEventListener('click', function() {
+            const searchInput = document.getElementById('search-input');
+            if (searchInput.value.trim()) {
+                alert(`搜索: "${searchInput.value}"\n\n在实际应用中，这里会跳转到搜索结果页面。`);
+            } else {
+                alert('请输入搜索内容');
+            }
+        });
+        
+        // 回车键触发搜索
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('search-button').click();
+            }
+        });
+        
+        // 页面载入时的动画效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 添加一些额外的动画效果
+            const errorNumber = document.querySelector('.error-number');
+            errorNumber.style.opacity = '0';
+            errorNumber.style.transform = 'translateY(20px)';
+            errorNumber.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            
+            setTimeout(() => {
+                errorNumber.style.opacity = '1';
+                errorNumber.style.transform = 'translateY(0)';
+            }, 300);
+        });
+    </script>
+</body>
+</html>
